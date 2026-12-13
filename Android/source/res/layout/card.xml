@@ -1,0 +1,1 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#231936" android:padding="14dp" android:textSize="16sp" android:textColor="#ffda91" android:text="ASCEND"/>

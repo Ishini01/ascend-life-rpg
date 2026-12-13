@@ -1,0 +1,1 @@
+{"type":"module","name":"ascend-life-rpg","version":"20.0.0","scripts":{"build":"python3 build.py","test":"npm run build && node check.mjs"},"private":true,"devDependencies":{"jsdom":"31.3.0"}}
