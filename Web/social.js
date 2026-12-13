@@ -1,6 +1,6 @@
 let realmTab=0,realmBusy=false
 async function social(action='view',id=''){
- if(realmBusy)return
+ if(guest)return account();if(realmBusy)return
  if(!dlg.open||!$('#hall'))panel('Social Realm','<div id=hall></div>')
  let hall=$('#hall')
  if(action==='leave'&&!confirm('Leave this guild? If you are captain this disbands it for all members.'))return

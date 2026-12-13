@@ -21,9 +21,12 @@ s=s.replace('s.count++;render()', 's.count++;let drops=gather(q);render()').repl
 s=s.replace('5*s.skills[0]+relicXP()', '5*s.skills[0]+relicXP()+craftXP()').replace('bondBonus()+5*','bondBonus()+craftGold()+5*')
 s=s.replace('record().habits++;','record().habits++;purse().bag[3]++;').replace('state.gold+=n;state.run=null','purse().bag[8]++;state.gold+=n;state.run=null')
 from release import release
-s=release(s,P)
+s=release(s,P).replace('<script>', '<script>'+P('access.js').read_text()+'\n',1)
+
 js=P('trade.mjs').read_text()+P('validate.js').read_text()+P('worker.mjs').read_text()+P('push.js').read_text()+P('social.mjs').read_text()+'\nconst html='+json.dumps(s)+',manifest='+json.dumps(P('manifest.webmanifest').read_text())+',images='+json.dumps({'/'+str(n)+'.png':base64.b64encode(P(str(n)+'.png').read_bytes()).decode() for n in [192,512]})
 js+=';const welcome='+json.dumps(P('welcome.html').read_text())+',chart='+json.dumps(base64.b64encode(P('map.webp').read_bytes()).decode())
 P("dist/server").mkdir(parents=True,exist_ok=True)
 P('dist/server/index.js').write_text(js)
-with P('dist/server/index.js').open('a') as f:f.write(';const assets='+json.dumps({'/three.js':P('three.min.js').read_text(),'/offline.js':P('offline.js').read_text()}))
+with P('dist/server/index.js').open('a') as f:f.write(';const assets='+json.dumps({'/three.js':P('three.min.js').read_text(),'/offline.js':P('offline.js').read_text(),'/supabase.js':P('node_modules/@supabase/supabase-js/dist/umd/supabase.js').read_text(),'/login.js':P('login.js').read_text()}))
+
+with P('dist/server/index.js').open('a') as f:f.write(';const signin='+json.dumps(P('signin.html').read_text()))

@@ -52,7 +52,7 @@ let p=document.createElement('p');p.textContent=q+' — '+mode+' · '+reply;chat
 }
 }
 function mobile(){
-panel('Mobile & activity','<p>Add ASCEND to your home screen. Sign in online to open the app. If you lose connection while playing, your changes will sync when you reconnect.</p><button onclick="install()">Install</button><button onclick="schedulePlan()">Calendar</button><button id=pushSetting onclick="alerts(this)"></button><label>Steps today<input type=number min=0 max=200000 id=steps></label><button class=primary id=logSteps>Save steps</button><p id=stepMsg></p><p>Record the count from your phone or companion app. Reach 1,000 steps to earn 15 Vitality XP once a day.</p>')
+panel('Mobile & activity','<p>Add ASCEND to your home screen. Guest progress stays on this browser. For accounts, changes sync when you reconnect.</p><button onclick="install()">Install</button><button onclick="schedulePlan()">Calendar</button><button id=pushSetting onclick="alerts(this)"></button><label>Steps today<input type=number min=0 max=200000 id=steps></label><button class=primary id=logSteps>Save steps</button><p id=stepMsg></p><p>Record the count from your phone or companion app. Reach 1,000 steps to earn 15 Vitality XP once a day.</p>')
 
 $("#pushSetting").textContent=localStorage.alerts?"Disable save notifications":"Enable save notifications"
 $('#steps').value=state.log[day()]?.steps||0

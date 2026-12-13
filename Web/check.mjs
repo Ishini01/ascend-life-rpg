@@ -175,9 +175,9 @@ console.log('private requests, friendship, guild membership, code rotation, cont
 const landing=await fetchAs('')('/')
 assert.equal(landing.status,200)
 let splash=await landing.text()
-assert.match(splash,/signin-with-chatgpt/)
+assert.doesNotMatch(splash,/chatgpt/i)
 assert.ok(!splash.includes('localStorage'))
-for(let path of ['/api/progress','/api/profile','/api/realm','/api/alerts','/three.js']){
+for(let path of ['/api/progress','/api/profile','/api/realm','/api/alerts']){
  assert.equal((await fetchAs('')(path)).status,401)
 }
 assert.equal((await fetchAs('a')('/api/progress',{headers:{'X-Ascend-User':'c'}})).status,403)
@@ -209,3 +209,39 @@ assert.ok(!JSON.stringify(await post('a','view')).includes('short lessons'))
 u.close();reloaded.close()
 console.log('anonymous gate, owner scoping, onboarding, adaptive plan, private calendar, rewards, story and synced preferences passed')
 for(let w of [a,b,c])w.close()
+assert.match(splash,/href="\/guest"/)
+assert.doesNotMatch(splash,/id="login"/)
+const guestHTML=await (await fetchAs('a')('/guest')).text()
+let calls=0
+async function visitor(save){
+ const dom=new JSDOM(guestHTML,{url:url+'/guest',pretendToBeVisual:true,runScripts:'dangerously',beforeParse(w){
+ if(save)w.localStorage.setItem('ascend21.guest',save)
+ w.fetch=()=>{calls++;throw Error('Unexpected guest API')}
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
+ w.HTMLDialogElement.prototype.close=function(){this.open=false}
+ }})
+ await new Promise(done=>setTimeout(done,80))
+ return dom.window
+}
+let v=await visitor()
+v.eval('state.sound=false;finish(0);account()')
+assert.equal(v.eval('state.count'),1)
+assert.match(v.document.querySelector('dialog').textContent,/Saved only/)
+let save=v.localStorage.getItem('ascend21.guest')
+v.close()
+v=await visitor(save)
+assert.equal(v.eval('state.count'),1)
+assert.equal(calls,0)
+v.close()
+const settings={SUPABASE_URL:'https://demo.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_demo',GOOGLE_ENABLED:'true',DB}
+const delegated=(path,token)=>worker.fetch(new Request(url+path,{headers:{'X-Ascend-Token':token,'oai-authenticated-user-id':'a'}}),settings)
+const loginHTML=await (await delegated('/access','')).text()
+assert.match(loginHTML,/Continue with Google/)
+assert.match(loginHTML,/id="login"/)
+const originalFetch=globalThis.fetch
+globalThis.fetch=async(url,options)=>options.headers.Authorization==='Bearer valid'?Response.json({id:'player',email_confirmed_at:'today'}):Response.json({},{status:401})
+assert.equal((await delegated('/api/profile','bad')).status,401)
+assert.equal((await (await delegated('/api/profile','valid')).json()).user,'sb:player')
+assert.equal((await (await delegated('/api/progress','valid')).json()).data,null)
+globalThis.fetch=originalFetch
+console.log('Guest reload, local-only play and mocked identity isolation passed')
